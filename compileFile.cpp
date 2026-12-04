@@ -8,7 +8,7 @@ std::string programName;
 
 void input(std::string& var, std::string tip) {
     std::cout << "Input " << tip << " : ";
-    std::cin >> var;
+    std::getline(std::cin, var);
     std::cout << std::endl;
 }
 
@@ -22,9 +22,12 @@ void compileFiles(std::string operatingSystem) {
         bool includeGraphics = false;
         std::string answer;
 
+        std::string windowsOtherFiles;
+        std::string windowsIncludeDirectories;
+        std::string windowsLinkLibraries;
+
         std::cout << "Include Graphics? (true or false) : ";
-        std::cin >> answer;
-        std::cout << std::endl;
+        std::getline(std::cin, answer);
         if (answer == "true" || answer =="t") {
             includeGraphics = true;
         } else if (answer == "false" || answer =="f") {
@@ -32,25 +35,42 @@ void compileFiles(std::string operatingSystem) {
         }
 
         if (includeGraphics == true) {
-            otherfiles = " imgui/*.cpp imgui/backends/imgui_impl_glfw.cpp imgui/backends/imgui_impl_opengl3.cpp";
+            otherfiles = " imguilib.a";
             includeDirectories = " -Iimgui -Iimgui/backends";
             linkLibraries = " -lglfw -lGLEW -lGL -ldl -lpthread";
+
+            windowsOtherFiles = " imguilib_windows.a";
+            windowsIncludeDirectories = " -Iimgui -Iimgui/backends -DGLEW_STATIC";
+            windowsLinkLibraries = " -lglew32 -lglfw3 -lopengl32 -lgdi32";
         } else if (includeGraphics == false) {
             otherfiles = "";
             includeDirectories = "";
             linkLibraries = "";
+
+            windowsOtherFiles = "";
+            windowsIncludeDirectories = "";
+            windowsLinkLibraries = "";
         }
 
         input(filename, "File Name");
         input(programName, "Program Name");
 
-        std::string command = "g++ " + filename + otherfiles + includeDirectories + linkLibraries + " -o " + programName + " && " + "./" + programName;
+        std::string linuxCommand = "g++ " + filename + otherfiles + includeDirectories + linkLibraries + " -o " + programName;
+        std::string windowsCommand = "x86_64-w64-mingw32-g++ " + filename + windowsOtherFiles + windowsIncludeDirectories + windowsLinkLibraries + " -static -o " + programName + ".exe";
 
-        int run = std::system(command.c_str());
+        std::cout << "Building Linux Version...\n";
+        int runLinux = std::system(linuxCommand.c_str());
+
+        std::cout << "Building Windows Version...\n";
+        int runWindows = std::system(windowsCommand.c_str());
     } else if (operatingSystem == "WINDOWS") {
         bool includeGraphics = false;
         std::string answer;
 
+        std::string windowsOtherFiles;
+        std::string windowsIncludeDirectories;
+        std::string windowsLinkLibraries;
+
         std::cout << "Include Graphics? (true or false) : ";
         std::cin >> answer;
         std::cout << std::endl;
@@ -61,19 +81,19 @@ void compileFiles(std::string operatingSystem) {
         }
 
         if (includeGraphics == true) {
-            otherfiles = " imgui/*.cpp imgui/backends/imgui_impl_glfw.cpp imgui/backends/imgui_impl_opengl3.cpp";
-            includeDirectories = " -Iimgui -Iimgui/backends";
-            linkLibraries = " -lglfw3 -lglew32 -lopengl32 -lgdi32";
+            windowsOtherFiles = " imguilib_windows.a";
+            windowsIncludeDirectories = " -Iimgui -Iimgui/backends -DGLEW_STATIC";
+            windowsLinkLibraries = " -lglew32 -lglfw3 -lopengl32 -lgdi32";
         } else if (includeGraphics == false) {
-            otherfiles = "";
-            includeDirectories = "";
-            linkLibraries = "";
+            windowsOtherFiles = "";
+            windowsIncludeDirectories = "";
+            windowsLinkLibraries = "";
         }
 
         input(filename, "File Name");
         input(programName, "Program Name");
 
-        std::string command = "g++ " + filename + otherfiles + includeDirectories + linkLibraries + " -o " + programName + " && " + programName + ".exe";
+        std::string command = "g++ " + filename + windowsOtherFiles + windowsIncludeDirectories + windowsLinkLibraries + " -static -o " + programName + " && " + programName + ".exe";
 
         int run = std::system(command.c_str());
     } else if (operatingSystem == "MACOS") {
@@ -90,7 +110,7 @@ void compileFiles(std::string operatingSystem) {
         }
 
         if (includeGraphics == true) {
-            otherfiles = " imgui/*.cpp imgui/backends/imgui_impl_glfw.cpp imgui/backends/imgui_impl_opengl3.cpp";
+            otherfiles = " imguilib.a";
             includeDirectories = " -Iimgui -Iimgui/backends -I/opt/homebrew/include -I/usr/local/include";
             linkLibraries = " -L/opt/homebrew/lib -L/usr/local/lib -lglfw -lGLEW -framework OpenGL -framework Cocoa -framework IOKit -framework CoreVideo";
         } else if (includeGraphics == false) {
@@ -119,3 +139,4 @@ int main() {
 
     return EXIT_SUCCESS;
 }
+
